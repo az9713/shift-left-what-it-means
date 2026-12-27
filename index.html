@@ -19,39 +19,84 @@ figcaption button:hover,.next{background:#5744c8}
 :focus-visible{outline:2px solid #9af3c8;outline-offset:-3px}
 }
 @media(max-width:850px){nav b{display:none}nav button{font-size:14px;line-height:1.2;padding:12px 2px;min-width:0;overflow-wrap:anywhere}}
-@media(max-width:480px){nav button{font-size:12px}nav button:nth-child(4){flex:1.35}#tests th,#tests td{font-size:12px;overflow-wrap:anywhere}#tests th:nth-child(2){width:29%}}
+@media(max-width:480px){nav button{font-size:12px}nav button:nth-child(4){flex:1}#tests th,#tests td{font-size:12px;overflow-wrap:anywhere}#tests th:nth-child(2){width:29%}}
 #compare table{table-layout:fixed}
 #compare tbody td{font-weight:400;width:auto;overflow-wrap:anywhere}
 #compare tbody tr:first-child td{font-weight:650}
 @media(max-width:600px){#compare table{font-size:14px}#compare th,#compare td{font-size:13px;padding:10px 6px;overflow-wrap:anywhere}#compare th{position:sticky;top:60px}}
+nav div{max-width:1080px}nav button{font-size:15px}nav button:nth-child(5){flex:1.4}
+.demo label{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;margin:5px 16px 10px 0;font-size:15px}
+.demo select{font:inherit;color:inherit;background:transparent;padding:7px;border:1px solid #8786ad;border-radius:6px}
+.demo option{background:#20243a;color:white}.demo input{width:18px;height:18px;accent-color:#7966ea}
+.demo output{display:block;padding:16px;background:#171b2b;color:#efefff;border-radius:8px;margin-top:9px}
+summary{cursor:pointer;color:var(--blue);font-weight:bold}details{margin:20px 0}
+@media(max-width:990px){nav b{display:none}nav button{font-size:14px}}
+@media(max-width:760px){nav div{display:grid;grid-template-columns:repeat(4,1fr)}nav button{padding:9px 2px;font-size:13px}nav button:nth-child(5){grid-column:span 2}#compare th{position:static}}
+@media print{.demo output{color:black;background:none}}
 </style></head><body>
 <header><svg viewBox="0 0 42 35" aria-hidden="true"><path d="M18 4L5 17.5 18 31M36 4L23 17.5 36 31" fill="none" stroke="#483bc2" stroke-width="6"/></svg>Engineering field guide<span>JavaScript &nbsp; / &nbsp; TypeScript</span></header>
 <nav><div role="tablist" aria-label="Guide chapters">
-<button role="tab"><b>01</b>Shift left</button><button role="tab"><b>02</b>Lint rules</button><button role="tab"><b>03</b>Type checks</button><button role="tab"><b>04</b>Automated tests</button><button role="tab"><b>05</b>Compare</button>
+<button role="tab"><b>01</b>Shift left</button><button role="tab"><b>02</b>Web basics</button><button role="tab"><b>03</b>Lint rules</button><button role="tab"><b>04</b>Type checks</button><button role="tab"><b>05</b>Automated tests</button><button role="tab"><b>06</b>CI/CD</button><button role="tab"><b>07</b>Compare</button>
 </div></nav><main>
 <section id="intro">
 <div class="tag">01 / The idea</div>
 <h1>What does <em>shift left</em> mean?</h1>
-<p class="lead">Catch a mistake earlier in development. When you correct an AI agent, ask it to add a check that will catch the same mistake next time.</p>
+<p class="lead">Catch a mistake earlier in development. When you correct an AI coding agent, a tool that writes and edits code for you, ask it to add a check that will catch the same mistake next time.</p>
 <div class="track" role="img" aria-label="Move detection from human review back to the editor, earlier in development.">
 <small><span>Earlier · cheaper to fix</span><span>Later</span></small>
 <svg viewBox="0 0 800 50" preserveAspectRatio="none" aria-hidden="true"><path d="M100 37H700" stroke="#8386ad" stroke-width="2"/><path d="M500 30V18Q500 7 485 7H115Q100 7 100 20V26m-9-9 9 10 9-10" fill="none" stroke="#9af3c8" stroke-width="3"/><g fill="#c7c4fc"><circle cx="100" cy="37" r="8" fill="#9af3c8"/><circle cx="300" cy="37" r="6"/><circle cx="500" cy="37" r="6"/><circle cx="700" cy="37" r="6"/></g></svg>
 <div class="labels"><span>In the editor</span><span>Automated tests</span><span>Human review</span><span>Production</span></div></div>
 <p>Read the timeline from left to right. Imagine you spot a missing permission check during review. If the editor flags it while the agent is writing code, you’ve moved detection two steps to the left. That’s where the name comes from.</p>
+<aside><h3>New to web development?</h3><p>Start with <strong>Web basics</strong> to see how a website decides who can view a private directory. Then try <strong>CI/CD</strong> to follow a fix from your computer to the live site. You can read both without installing anything.</p><p>Shifting left is a general habit. The tools in this guide are examples from web development. You can use them on your own computer or run them automatically when your team shares code.</p></aside>
 <h2>The two posts</h2>
 <div class="grid"><article><small>Dec 20</small><a href="https://x.com/poteto/status/2134680206749352047" target="_blank" rel="noopener">Lauren · @poteto ↗</a>
 <blockquote>“whenever you find yourself correcting your agent, tell it to "shift left"”</blockquote></article>
 <article><small>Dec 26</small><a href="https://x.com/addyosmani/status/2137071457217786299" target="_blank" rel="noopener">Addy Osmani ↗</a>
 <blockquote>“Fix this and shift left. What could have caught this before I did? Add that, and show me that it fails without your fix.”</blockquote></article></div>
-<p>In his quote post, Addy suggests turning corrections into automated checks. Save <code>CLAUDE.md</code> for guidance that needs judgment. To prove a check works, run it on the original mistake, then run it again after the fix.</p>
+<p>In his quote post, Addy suggests turning corrections into automated checks. Save <code>CLAUDE.md</code>, a file of instructions for the Claude Code agent, for guidance that needs judgment. To prove a check works, run it on the original mistake, then run it again after the fix.</p>
 <h2>One mistake, three ways to catch it</h2>
-<p>An endpoint is an address your app responds to. Suppose <code>GET /users</code> should list users only for signed-in visitors. The agent forgets the sign-in check.</p>
-<div class="grid"><article><h3>A lint rule looks for a pattern</h3><p>ESLint reads the code and flags route definitions that omit <code>requireAuth</code> before the handler that returns the list.</p></article><article><h3>A type makes a decision required</h3><p>TypeScript checks whether the agent supplied a valid access policy. A shared function then attaches the appropriate checks.</p></article></div>
-<aside><h3>An automated test checks the response</h3><p>Send a request as an anonymous visitor and expect 401. Then sign in and expect 200. This catches mistakes even when the code passes lint and type checks.</p></aside>
+<p>Imagine a private directory. Your browser asks the website for a list of members. The agent forgot to check whether the visitor signed in, so anyone can see the names.</p>
+<div class="grid"><article><h3>A lint rule looks for a pattern</h3><p>ESLint is a tool that reads JavaScript code. You can teach it to flag a missing sign-in check before anyone runs the website.</p></article><article><h3>A type makes a decision required</h3><p>TypeScript adds rules about the data JavaScript code can use. One rule can require the agent to say who may read the directory.</p></article></div>
+<aside><h3>An automated test checks the response</h3><p>Have a program ask for the list twice. A stranger should be turned away. A signed-in member should get the list. This catches mistakes even when the code passes lint and type checks.</p></aside>
 </section>
-<section id="lint" hidden><div class="tag">02 / JavaScript + ESLint</div>
+<section id="web" hidden>
+<div class="tag">02 / Web development</div>
+<h1>What happens when you <em>click?</em></h1>
+<p class="lead">Imagine a members-only directory. You click “Show members” and a list of names appears. How did the browser get those names, and who decided you could see them?</p>
+<h2>Follow one request</h2>
+<ol>
+<li><strong>The browser shows the page.</strong> This is the front end. HTML describes the page’s contents, CSS controls their appearance, and JavaScript is the programming language that makes the button respond to a click.</li>
+<li><strong>The browser asks for data.</strong> It sends a message called a request to the server, a program that listens for requests. HTTP is the set of rules both sides use to exchange these messages. In <code>GET /users</code>, the method <code>GET</code> means “retrieve” and the path <code>/users</code> identifies what to retrieve.</li>
+<li><strong>The server decides what to do.</strong> This is the back end. It matches the request to a route, the code responsible for answering it. If the visitor has access, the route can read names from a database, where the app stores records.</li>
+<li><strong>The browser receives a response.</strong> It gets a status code and often a body containing data. A successful response might contain <code>["Ada", "Sam"]</code>. That’s JSON, a text format programs use to exchange data. The browser can display the names in a list.</li>
+</ol>
+<p>The app’s <strong>API</strong> (application programming interface) describes the requests other programs can make and what they can expect back. Each operation is an <strong>endpoint</strong>. Reading users with <code>GET /users</code> and creating a user with <code>POST /users</code> are two endpoints that share a path.</p>
+<aside class="demo"><h3>Try the request</h3>
+<p>Choose a visitor and an endpoint. Then switch off the permission checks to reproduce the agent’s mistake. This simulation runs entirely in this page.</p>
+<label>Visitor<select id="visitor"><option>Anonymous</option><option>Member</option><option>Admin</option></select></label>
+<label>Request<select id="endpoint"><option>GET /users</option><option>GET /audit</option><option>GET /health</option></select></label>
+<label><input type="checkbox" id="guard" checked> Enforce access rules</label>
+<output aria-live="polite" id="response"></output>
+</aside>
+<p><strong>Authentication</strong> asks “Who are you?” A server can check a record of your sign-in called a session. <strong>Authorization</strong> asks “What may you do?” A signed-in member can see the directory, but only an administrator can see the audit log, a history of activity. Anyone can check whether the service is running at <code>/health</code>.</p>
+<p>Hiding the button is insufficient. A visitor can send a request without using your page. That’s why the server must enforce the rule.</p>
+<h2>Read a line of server code</h2>
+<p><strong>Node.js</strong> runs JavaScript outside the browser. <strong>Express</strong> is a library that helps Node.js developers connect incoming requests to functions. A function is a named set of instructions that a program can run.</p>
+<figure><figcaption>Express · one protected route</figcaption><pre>app.get("/users", requireAuth, getUsers);</pre></figure>
+<p>Read from left to right. <code>app.get</code> registers a GET route on the Express application. <code>"/users"</code> gives its path. For each matching request, Express runs <code>requireAuth</code> first. This function is called middleware because it can stop a request or pass it along. The final function, <code>getUsers</code>, is the handler that sends back the list.</p>
+<h2>Where do the tools fit?</h2>
+<p>Developers write code in an editor such as Visual Studio Code (VS Code). They use a terminal, a window for typing commands, to install tools and run checks. The project root is the top folder containing the project’s files.</p>
+<details><summary>How to read the commands and filenames</summary>
+<p><code>src/</code> is a folder for application code. Files ending in <code>.js</code> or <code>.mjs</code> contain JavaScript. The latter explicitly uses JavaScript modules, which let files share code through <code>export</code> and <code>import</code>. TypeScript files end in <code>.ts</code>.</p>
+<p><strong>npm</strong> usually comes with Node.js. It downloads reusable packages. <code>package.json</code> lists the packages a project needs and named commands called scripts. <code>package-lock.json</code> records the exact versions installed.</p>
+<ul><li><code>npm install -D eslint@9</code> adds ESLint version 9 as a development tool. The application doesn’t need that tool to serve visitors.</li><li><code>npx eslint .</code> runs ESLint on the current folder. The dot means “here.”</li><li><code>npm run typecheck</code> runs the command the project author named <code>typecheck</code>.</li></ul></details>
+<p>The next three chapters show different ways to protect the same directory. Read them independently. The automated tests chapter includes a complete example you can run in an empty folder.</p>
+</section>
+<section id="lint" hidden><div class="tag">03 / JavaScript + ESLint</div>
 <h1>Spot a missing <em>check.</em></h1>
-<p class="lead">A lint rule is a function that inspects source code. Here it checks whether each protected Express route puts the sign-in check first.</p>
+<p class="lead">A linter checks code for patterns that might cause mistakes. ESLint is a linter for JavaScript. Think of a spelling checker that can also learn rules specific to your project.</p>
+<p>For example, ESLint’s built-in <code>no-undef</code> rule can flag a misspelled variable name if that name was never defined. ESLint has no way to guess that your directory is private. To teach it that convention, you write a custom rule.</p>
+<aside><strong>What runs when?</strong><p>ESLint reads the files while you work. It reports a problem to you or your agent. Express, the web server library, runs the actual sign-in check later, when a visitor requests the list.</p></aside>
 <h2>1. Decide what should fail</h2>
 <p>Express runs functions in order. Middleware is a function that can stop a request before it reaches the handler. Here <code>requireAuth</code> should reject anonymous visitors before <code>getUsers</code> can return data.</p>
 <figure><figcaption>src/routes/users.js · before</figcaption><pre>app.get("/users", getUsers);</pre></figure>
@@ -122,9 +167,16 @@ figcaption button:hover,.next{background:#5744c8}
 <aside><strong>Where this rule falls short</strong><p>It assumes every matched route is private. It flags public routes and aliases, misses calls like <code>router.get</code>, and trusts the name <code>requireAuth</code>. It cannot tell whether that function actually blocks anyone. Adapt the scope to your project and test the behavior.</p></aside>
 <a href="https://eslint.org/docs/latest/extend/custom-rules">ESLint’s guide to custom rules ↗</a>
 </section>
-<section id="types" hidden><div class="tag">03 / TypeScript</div>
+<section id="types" hidden><div class="tag">04 / TypeScript</div>
 <h1>Require an <em>access policy.</em></h1>
-<p class="lead">Define what a complete endpoint looks like. TypeScript can then flag a missing or misspelled policy each time someone uses your endpoint function.</p>
+<p class="lead">TypeScript is a programming language that adds type checking to JavaScript. A type describes the values a piece of code expects. The checker can flag a mismatch before the program runs.</p>
+<h2>What is a type?</h2>
+<p>Imagine the directory shows the number of members. The program needs a number so it can add one when somebody joins. The word “two” is text, even though a person understands what it means.</p>
+<figure><figcaption>TypeScript · try reading this aloud</figcaption><pre>let memberCount: number = 2;
+memberCount = "two";  // Type error</pre></figure>
+<p><code>let</code> creates a variable, a name for a value. Read <code>: number</code> as “must hold a number.” The quotes make <code>"two"</code> a string, the programming term for text. JavaScript alone permits this assignment. TypeScript points out the mismatch.</p>
+<p>You can also describe an object, a group of named values. Think of a form with required fields. The route’s path is text, its handler is a function, and its access policy must be one of three choices.</p>
+<aside><strong>What runs on the server?</strong><p>The TypeScript compiler, <code>tsc</code>, can check your code and turn it into JavaScript. Type annotations disappear in that process. A type can require the developer to choose a policy. The running application must still check the visitor’s identity and permissions.</p></aside>
 <h2>1. Put the type alongside your code</h2>
 <p>This example assumes an Express app with existing <code>requireAuth</code> and <code>requireAdmin</code> middleware. The first checks identity. The second checks permission. Install the compiler and Express type definitions with <code>npm install -D typescript@5 @types/express@5</code> for Express 5.</p>
 <figure><figcaption>Project folder</figcaption><pre>my-project/
@@ -201,14 +253,16 @@ createEndpoint(app, {
   handler: healthCheck
 });</pre></figure>
 <h2>6. Make it automatic</h2>
-<p>VS Code includes TypeScript diagnostics. Run <code>npm run typecheck</code> after agent edits and in CI to check the full project, including files you haven’t opened.</p>
+<p>The VS Code editor shows TypeScript errors while you type. Run <code>npm run typecheck</code> after agent edits and in CI to check the full project, including files you haven’t opened.</p>
 <aside><strong>What if the agent calls Express directly?</strong><p><code>app.get("/users", getUsers)</code> never uses the <code>Endpoint</code> type. TypeScript can accept it. A lint rule can flag direct route registration outside the shared function.</p></aside>
 <a href="https://www.typescriptlang.org/docs/handbook/2/everyday-types.html">TypeScript handbook on object and literal types ↗</a>
 </section>
 <section id="tests" hidden>
-<div class="tag">04 / Node.js + Supertest</div>
+<div class="tag">05 / Node.js + Supertest</div>
 <h1>Test <em>every endpoint.</em></h1>
-<p class="lead">If a stranger asks for the user list, does the server actually say no? An automated integration test sends that request through Express and checks the response.</p>
+<p class="lead">If a stranger asks for the user list, does the server actually say no? An automated test is a program that performs a task and checks the result for you. Here it plays the role of a visitor.</p>
+<p>A <strong>unit test</strong> might ask a single function whether a member is allowed in. An <strong>integration test</strong> checks several pieces working together. Here Supertest, a tool for testing web servers, sends a request through Express. That lets us catch a missing connection even when the sign-in function works perfectly on its own.</p>
+<p>A <strong>test runner</strong> finds and runs tests. An <strong>assertion</strong> states what should happen. If the server’s actual answer differs, the runner reports a failure and names the case that failed.</p>
 <div class="grid"><article><h3 class="bad">Before the fix · 200 OK</h3><p>An anonymous visitor asks for <code>GET /users</code>. Express runs <code>getUsers</code> and returns the list. The test expected 401, so it fails.</p></article><article><h3 class="good">After the fix · 401 Unauthorized</h3><p><code>requireAuth</code> stops the request. The test passes. A second request confirms that a signed-in visitor can still get the list.</p></article></div>
 <h2>1. Define the expected behavior</h2>
 <p>Our app has three endpoints. We’ll try each one as three different visitors. A <strong>200</strong> means success, <strong>401</strong> means the visitor needs to sign in, and <strong>403</strong> means the signed-in visitor lacks permission.</p>
@@ -222,7 +276,7 @@ createEndpoint(app, {
 <figure><figcaption>Terminal · project root</figcaption><pre>npm init -y
 npm install express@5
 npm install -D supertest@7
-mkdir src test</pre></figure>
+mkdir src test</pre></figure><p>Run these lines in order in a terminal. <code>npm init -y</code> creates the project’s package list using default answers. The next two commands install Express and the testing tool. <code>mkdir</code> creates the folders. Save the two complete files below using the paths shown.</p>
 <figure><figcaption>Project folder</figcaption><pre>my-project/
 ├── src/app.mjs           ← app and its routes
 ├── test/access.test.mjs  ← one test suite for all routes
@@ -347,8 +401,55 @@ mkdir src test</pre></figure>
 <p>A lint rule can flag a missing middleware name. A type can require a policy. This test checks the result a visitor actually receives, even when the code looks correct.</p>
 <a href="https://nodejs.org/api/test.html">Node test runner ↗</a> &nbsp; · &nbsp; <a href="https://github.com/forwardemail/supertest">Supertest documentation ↗</a>
 </section>
+<section id="workflow" hidden>
+<div class="tag">06 / CI and CD</div>
+<h1>From an edit to a <em>release.</em></h1>
+<p class="lead">Your agent fixes the directory on your computer. How does a teammate know the fix works? How does the fixed version reach visitors?</p>
+<h2>1. Propose a change</h2>
+<p><strong>Git</strong> tracks a project’s history in a repository. <strong>GitHub</strong> hosts a shared copy online. Imagine that <code>main</code> is the version your team works from.</p>
+<ol><li>Create a <strong>branch</strong>, a separate line of work, so you can edit the route without changing <code>main</code>.</li>
+<li>Run the checks locally, on your computer. Save the changes in Git as a <strong>commit</strong> and <strong>push</strong> it to GitHub.</li>
+<li>Open a <strong>pull request</strong> (PR). This asks the team to review your changes and eventually combine them with <code>main</code>. Combining them is called a <strong>merge</strong>.</li></ol>
+<h2>2. Check the change on a clean machine</h2>
+<p><strong>Continuous integration (CI)</strong> means combining small changes frequently and checking that the shared project still works. A service such as GitHub Actions can run the checks automatically each time someone updates the pull request.</p>
+<p>A <strong>workflow</strong> is a saved set of instructions describing when to run and what to do. A <strong>runner</strong> is the computer that carries them out. It downloads the proposed code, installs the project’s dependencies and runs the commands you specify.</p>
+<aside><h3>What a failed check looks like</h3>
+<p>Someone marked the directory public. The code is valid, but an anonymous visitor can now read the list.</p>
+<ul><li class="good">Lint passed. The route uses the approved helper.</li><li class="good">Types passed. “Public” is an allowed value.</li><li class="bad">Request test failed. Expected 401 and received 200.</li></ul>
+<p>If the team made this check required, GitHub blocks the merge. Change the policy to “authenticated” and push a new commit. The workflow runs again on the same pull request. A reviewer can inspect the fix and the results together.</p></aside>
+<h2>3. Read a real workflow</h2>
+<p>For the standalone Node.js project in Automated tests, commit the app, tests, <code>package.json</code> and <code>package-lock.json</code> to GitHub. Save the following file in that project. YAML is a text format where indentation groups related instructions.</p>
+<figure><figcaption>.github/workflows/checks.yml</figcaption><pre>name: Check access
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: node --test</pre></figure>
+<p><code>on</code> selects the events that start the workflow. The <code>test</code> job uses a fresh Linux machine. The first two steps fetch the code and set up Node.js. <code>npm ci</code> installs the versions in the lockfile. <code>node --test</code> runs the tests. A failed assertion makes the command fail, which marks the job as failed.</p>
+<p>In a project that also has ESLint and TypeScript configured, insert <code>- run: npx eslint .</code> and <code>- run: npm run typecheck</code> immediately before the test step at the same indentation. GitHub runs only the checks you configure. To enforce them, require the job in the repository’s branch rules.</p>
+<h2>4. Deliver the working version</h2>
+<p>A <strong>build</strong> prepares something you can run, such as JavaScript generated from TypeScript. A <strong>deployment</strong> puts that version into an environment. Teams may first use <strong>staging</strong>, a private rehearsal environment, before deploying to <strong>production</strong>, the service real visitors use.</p>
+<div class="grid"><article><h3>Continuous delivery</h3><p>Each passing change is ready to release. A person can decide when to deploy it to production.</p></article><article><h3>Continuous deployment</h3><p>Every change that passes the release checks goes to production automatically. The next visitor can get the fix without a manual release step.</p></article></div>
+<p>Both practices are called <strong>CD</strong>. The workflow above stops after testing. Deployment requires separate steps. For example, this guide’s GitHub Pages deployment publishes static files from its <code>gh-pages</code> branch. The Express server in the examples would need a service that runs Node.js.</p>
+<h2>Where does shifting left fit?</h2>
+<p>Suppose a customer reports that the directory is public. A test in CI could have caught it before the merge. Running that test locally catches it before the push. If the cause was an omitted policy, a type check can flag it while the agent is still typing.</p>
+<p>The principle works outside web development too. A spreadsheet import can check required columns before it updates any records. That’s shifting left even if the project never uses GitHub, ESLint or TypeScript.</p>
+</section>
 <section id="compare" hidden>
-<div class="tag">05 / Choosing your checks</div>
+<div class="tag">07 / Choosing your checks</div>
 <h1>Which checks <em>do you need?</em></h1>
 <p class="lead">For a private endpoint like <code>GET /users</code>, start with an automated test. Add types to make the policy mandatory. Add lint if someone can bypass the typed function.</p>
 <h2>What each check tells you</h2>
@@ -358,7 +459,7 @@ mkdir src test</pre></figure>
 <tr><td>Did the agent follow the coding rule?</td><td>Did the agent supply a valid policy?</td><td>Did the server grant or deny access correctly?</td></tr>
 <tr><td>ESLint inspects the code for patterns, such as missing middleware.</td><td>TypeScript checks calls against the declared inputs of <code>createEndpoint</code>.</td><td>Supertest sends requests and compares the responses with your expectations.</td></tr>
 <tr><td>Runs in the editor or with <code>npx eslint .</code></td><td>Runs in the editor or with <code>npm run typecheck</code></td><td>Runs the app during <code>node --test</code>, locally or in CI.</td></tr>
-<tr><td>Covers new routes that match the rule in the files it scans.</td><td>Covers new calls to the typed function in checked code.</td><td>The discovery loop in tab 4 covers new routes it recognizes. Each needs a valid request and accurate expectations.</td></tr>
+<tr><td>Covers new routes that match the rule in the files it scans.</td><td>Covers new calls to the typed function in checked code.</td><td>The discovery loop in Automated tests covers new routes it recognizes. Each needs a valid request and accurate expectations.</td></tr>
 <tr><td>Can miss an unfamiliar way of registering routes.</td><td>Accepts a valid policy even when it’s wrong for that route.</td><td>Can miss a role, input or response detail that nobody tested.</td></tr>
 </tbody></table>
 <h2>Why use all three?</h2>
@@ -369,7 +470,7 @@ mkdir src test</pre></figure>
 <li><strong>The agent selects <code>"public"</code>.</strong> The code follows the rule and the value is valid. The anonymous request gets 200 instead of 401. The test catches the mistake because its expected result comes from the access requirement, independently of the code.</li>
 </ol>
 <aside><strong>How the lint rule changes in a typed project</strong>
-<p>Tab 2 checks the position of <code>requireAuth</code> in JavaScript. When combining all three, configure ESLint for TypeScript and change the rule to flag direct registrations outside the shared helper. Allow the helper itself to call Express. This way each tool has a different job.</p></aside>
+<p>The lint chapter checks the position of <code>requireAuth</code> in JavaScript. When combining all three, configure ESLint for TypeScript and change the rule to flag direct registrations outside the shared helper. Allow the helper itself to call Express. This way each tool has a different job.</p></aside>
 <h2>When is one enough?</h2>
 <p>Choose one when it answers the whole question you’re asking. For authorization, only the request test here shows what a visitor actually receives.</p>
 <ul>
@@ -410,10 +511,20 @@ tabs.forEach((t,i)=>{
   if(typeof k==='number'){e.preventDefault();select(k)}
  };
  const next=document.createElement('button');next.className='next';
- next.textContent=['Explore lint rules →','Explore type checks →','Explore automated tests →','Compare all three →','Back to the start ↑'][i];
+ next.textContent=['Start with web basics →','Explore lint rules →','Explore type checks →','Explore automated tests →','Follow a change through CI/CD →','Compare all three →','Back to the start ↑'][i];
  next.onclick=()=>select((i+1)%tabs.length);page.append(next);
 });
 select(0,false);
+const [person,route,guard,answer]=['visitor','endpoint','guard','response'].map(id=>document.getElementById(id));
+function simulate(){
+ const user=person.selectedIndex, path=route.selectedIndex;
+ const expected=path===2?200:user===0?401:path===1&&user!==2?403:200;
+ const status=guard.checked?expected:200;
+ const body=status===401?'Sign in first.':status===403?'Only administrators may see the audit log.':['["Ada", "Sam"]','["Directory updated"]','Service online'][path];
+ answer.textContent=status+' · '+body+(status!==expected?' — Access error! The server should have returned '+expected+'.':' — Expected response.');
+}
+[person,route,guard].forEach(el=>el.addEventListener('change',simulate));
+simulate();
 document.querySelectorAll('figcaption').forEach(c=>{
  const b=document.createElement('button');b.textContent='Copy';c.append(b);
  b.onclick=async()=>{
