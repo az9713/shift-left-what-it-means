@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shift left · A guide to lint rules, types and automated tests</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf9f5;color:#20243a;font:17px/1.63 system-ui,sans-serif;--blue:#4337bc;--line:#dcdcd8}header,main{width:min(950px,92%);margin:auto}header{display:flex;align-items:center;gap:12px;padding:26px 0}header svg{width:40px}small,.tag,header,figcaption{font:bold 12px/1.5 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase}header span{margin-left:auto;color:#606278}nav{border-block:1px solid var(--line);background:#faf9f5;position:sticky;top:0;z-index:2}nav div{display:flex;max-width:950px;margin:auto}button{cursor:pointer;color:inherit;font:inherit;background:none;border:0}nav button{flex:1;padding:16px 0;font-weight:640;font-size:16px;border-bottom:3px solid transparent}nav button:hover,nav button[aria-selected=true]{color:var(--blue);background:#eeecfc;border-color:var(--blue)}nav b{font:13px monospace;margin-right:8px}section{padding:48px 0 70px}h1,h2,blockquote{font-family:Georgia,serif;font-weight:400;line-height:1.13;letter-spacing:-.035em}h1{font-size:clamp(45px,7vw,78px);margin:10px 0 16px}h2{font-size:34px;margin:42px 0 14px}h3{font-size:19px;margin:0 0 8px}p,li{max-width:76ch}p{margin:10px 0 16px}.lead{font-size:21px;line-height:1.5;max-width:64ch;color:#474b60}a,.tag,em{color:var(--blue)}a{text-underline-offset:4px}aside,.grid article{border-radius:13px;padding:24px;background:white;border:1px solid var(--line)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:20px 0}.grid p:last-child,aside p:last-child{margin-bottom:0}blockquote{font-size:24px;line-height:1.35;letter-spacing:-.018em;margin:16px 0 0}article small{color:#64657a;float:right}aside{background:#eeecfc;border:0;margin:24px 0}.track{background:#222441;color:white;border-radius:16px;padding:24px 4% 28px;margin:28px 0}.track small{color:#c0baff;display:flex;justify-content:space-between}.track svg{width:100%;height:48px;display:block;margin:9px 0}.labels{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-weight:600;font-size:15px}.labels span:first-child{color:#adf4d1}figure{margin:18px 0 24px;background:#21233b;border-radius:12px;overflow:hidden;color:#efefff}figcaption{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;border-bottom:1px solid #454860;color:#cacaf4;text-transform:none;letter-spacing:.02em;overflow-wrap:anywhere}figcaption button{border:1px solid #686987;padding:3px 10px;border-radius:6px;color:white}pre{overflow:auto;padding:19px;margin:0;font:15px/1.65 ui-monospace,monospace;tab-size:2}code{background:#eae8f7;color:#42358f;padding:2px 5px;border-radius:4px;font-size:.91em;overflow-wrap:anywhere}.k,.kr,.kd,.kn,.kc{color:#c3b2ff}.s,.s2,.s1{color:#9defce}.c1,.cm{color:#afb6d2}.nx,.nf{color:#acd9ff}.bad{color:#a73730}.good{color:#136848}.next{border-radius:8px;padding:12px 19px;background:var(--blue);color:white;margin-top:24px;font-weight:600}table{width:100%;border-collapse:collapse;text-align:left;font-size:16px}td,th{vertical-align:top;padding:14px;border-bottom:1px solid var(--line)}th{background:#eeecfc}td:first-child{font-weight:bold;width:23%}li{margin:10px 0}
+@media(max-width:670px){.grid{grid-template-columns:1fr}header span,nav b{display:none}nav button{font-size:14px}section{padding-top:28px}.labels{font-size:12px}.track{padding:19px 2%}.track small{font-size:10px;padding:0 8px}td,th{padding:9px 5px;font-size:14px;overflow-wrap:anywhere}table{table-layout:fixed}pre{font-size:13px}.lead{font-size:18px}h2{font-size:29px}}
+@media print{section[hidden]{display:block}nav,button{display:none}section{break-before:page}section:first-child{break-before:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere}figure,.track{print-color-adjust:exact;break-inside:avoid}}
+@media screen{
+:root{color-scheme:dark}
+body,nav{background:#10121c;color:#eeeff8;--blue:#b6acff;--line:#35394d}
+header svg path{stroke:var(--blue)}
+header span,article small,.lead{color:#bcc2d9}
+nav button:hover,nav button[aria-selected=true],aside,th{background:#292748}
+.grid article,td{background:#191d2c}
+code{background:#302d4e;color:#d9d3ff}
+figure{background:#171b2b;border:1px solid var(--line)}
+figcaption button:hover,.next{background:#5744c8}
+.good{color:#8de4ba}.bad{color:#ffa69d}
+:focus-visible{outline:2px solid #9af3c8;outline-offset:-3px}
+}
+@media(max-width:850px){nav b{display:none}nav button{font-size:14px;line-height:1.2;padding:12px 2px;min-width:0;overflow-wrap:anywhere}}
+@media(max-width:480px){nav button{font-size:12px}nav button:nth-child(4){flex:1.35}#tests th,#tests td{font-size:12px;overflow-wrap:anywhere}#tests th:nth-child(2){width:29%}}
+#compare table{table-layout:fixed}
+#compare tbody td{font-weight:400;width:auto;overflow-wrap:anywhere}
+#compare tbody tr:first-child td{font-weight:650}
+@media(max-width:600px){#compare table{font-size:14px}#compare th,#compare td{font-size:13px;padding:10px 6px;overflow-wrap:anywhere}#compare th{position:sticky;top:60px}}
+</style></head><body>
+<header><svg viewBox="0 0 42 35" aria-hidden="true"><path d="M18 4L5 17.5 18 31M36 4L23 17.5 36 31" fill="none" stroke="#483bc2" stroke-width="6"/></svg>Engineering field guide<span>JavaScript &nbsp; / &nbsp; TypeScript</span></header>
+<nav><div role="tablist" aria-label="Guide chapters">
+<button role="tab"><b>01</b>Shift left</button><button role="tab"><b>02</b>Lint rules</button><button role="tab"><b>03</b>Type checks</button><button role="tab"><b>04</b>Automated tests</button><button role="tab"><b>05</b>Compare</button>
+</div></nav><main>
+<section id="intro">
+<div class="tag">01 / The idea</div>
+<h1>What does <em>shift left</em> mean?</h1>
+<p class="lead">Catch a mistake earlier in development. When you correct an AI agent, ask it to add a check that will catch the same mistake next time.</p>
+<div class="track" role="img" aria-label="Move detection from human review back to the editor, earlier in development.">
+<small><span>Earlier · cheaper to fix</span><span>Later</span></small>
+<svg viewBox="0 0 800 50" preserveAspectRatio="none" aria-hidden="true"><path d="M100 37H700" stroke="#8386ad" stroke-width="2"/><path d="M500 30V18Q500 7 485 7H115Q100 7 100 20V26m-9-9 9 10 9-10" fill="none" stroke="#9af3c8" stroke-width="3"/><g fill="#c7c4fc"><circle cx="100" cy="37" r="8" fill="#9af3c8"/><circle cx="300" cy="37" r="6"/><circle cx="500" cy="37" r="6"/><circle cx="700" cy="37" r="6"/></g></svg>
+<div class="labels"><span>In the editor</span><span>Automated tests</span><span>Human review</span><span>Production</span></div></div>
+<p>Read the timeline from left to right. Imagine you spot a missing permission check during review. If the editor flags it while the agent is writing code, you’ve moved detection two steps to the left. That’s where the name comes from.</p>
+<h2>The two posts</h2>
+<div class="grid"><article><small>Dec 20</small><a href="https://x.com/poteto/status/2134680206749352047" target="_blank" rel="noopener">Lauren · @poteto ↗</a>
+<blockquote>“whenever you find yourself correcting your agent, tell it to "shift left"”</blockquote></article>
+<article><small>Dec 26</small><a href="https://x.com/addyosmani/status/2137071457217786299" target="_blank" rel="noopener">Addy Osmani ↗</a>
+<blockquote>“Fix this and shift left. What could have caught this before I did? Add that, and show me that it fails without your fix.”</blockquote></article></div>
+<p>In his quote post, Addy suggests turning corrections into automated checks. Save <code>CLAUDE.md</code> for guidance that needs judgment. To prove a check works, run it on the original mistake, then run it again after the fix.</p>
+<h2>One mistake, three ways to catch it</h2>
+<p>An endpoint is an address your app responds to. Suppose <code>GET /users</code> should list users only for signed-in visitors. The agent forgets the sign-in check.</p>
+<div class="grid"><article><h3>A lint rule looks for a pattern</h3><p>ESLint reads the code and flags route definitions that omit <code>requireAuth</code> before the handler that returns the list.</p></article><article><h3>A type makes a decision required</h3><p>TypeScript checks whether the agent supplied a valid access policy. A shared function then attaches the appropriate checks.</p></article></div>
+<aside><h3>An automated test checks the response</h3><p>Send a request as an anonymous visitor and expect 401. Then sign in and expect 200. This catches mistakes even when the code passes lint and type checks.</p></aside>
+</section>
+<section id="lint" hidden><div class="tag">02 / JavaScript + ESLint</div>
+<h1>Spot a missing <em>check.</em></h1>
+<p class="lead">A lint rule is a function that inspects source code. Here it checks whether each protected Express route puts the sign-in check first.</p>
+<h2>1. Decide what should fail</h2>
+<p>Express runs functions in order. Middleware is a function that can stop a request before it reaches the handler. Here <code>requireAuth</code> should reject anonymous visitors before <code>getUsers</code> can return data.</p>
+<figure><figcaption>src/routes/users.js · before</figcaption><pre>app.get("/users", getUsers);</pre></figure>
+<p>Putting <code>requireAuth</code> after <code>getUsers</code> could be too late. Our rule checks the exact position, so it catches both mistakes.</p>
+<h2>2. Put the rule in the project</h2>
+<p>In an existing Express project with a recent Node.js version, install ESLint with <code>npm install -D eslint@9</code>. The <code>.mjs</code> extension lets these files use JavaScript imports.</p>
+<figure><figcaption>Project folder</figcaption><pre>my-project/
+├── eslint-rules/
+│   └── require-auth.mjs   ← detection logic
+├── eslint.config.mjs      ← where it runs
+├── src/routes/users.js    ← code it checks
+└── package.json</pre></figure>
+<figure><figcaption>eslint-rules/require-auth.mjs</figcaption><pre><span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">meta</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">type</span><span class="o">:</span><span class="w"> </span><span class="s2">"problem"</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">schema</span><span class="o">:</span><span class="w"> </span><span class="p">[],</span>
+<span class="w">    </span><span class="nx">messages</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">missing</span><span class="o">:</span><span class="w"> </span><span class="s2">"Put requireAuth immediately after the path."</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">},</span>
+
+<span class="w">  </span><span class="nx">create</span><span class="p">(</span><span class="nx">context</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">methods</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"get"</span><span class="p">,</span><span class="w"> </span><span class="s2">"post"</span><span class="p">,</span><span class="w"> </span><span class="s2">"put"</span><span class="p">,</span><span class="w"> </span><span class="s2">"patch"</span><span class="p">,</span><span class="w"> </span><span class="s2">"delete"</span><span class="p">];</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">CallExpression</span><span class="p">(</span><span class="nx">node</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">const</span><span class="w"> </span><span class="nx">call</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">node</span><span class="p">.</span><span class="nx">callee</span><span class="p">;</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">call</span><span class="p">.</span><span class="nx">type</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s2">"MemberExpression"</span><span class="w"> </span><span class="o">||</span>
+<span class="w">            </span><span class="nx">call</span><span class="p">.</span><span class="nx">object</span><span class="p">.</span><span class="nx">name</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s2">"app"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">call</span><span class="p">.</span><span class="nx">computed</span><span class="w"> </span><span class="o">||</span>
+<span class="w">            </span><span class="o">!</span><span class="nx">methods</span><span class="p">.</span><span class="nx">includes</span><span class="p">(</span><span class="nx">call</span><span class="p">.</span><span class="nx">property</span><span class="p">.</span><span class="nx">name</span><span class="p">))</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+
+<span class="w">        </span><span class="c1">// Express also uses app.get("setting") to read settings.</span>
+<span class="w">        </span><span class="kd">const</span><span class="w"> </span><span class="nx">args</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">node</span><span class="p">.</span><span class="nb">arguments</span><span class="p">;</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">call</span><span class="p">.</span><span class="nx">property</span><span class="p">.</span><span class="nx">name</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">"get"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">args</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="mf">1</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+
+<span class="w">        </span><span class="kd">const</span><span class="w"> </span><span class="nx">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">args</span><span class="p">[</span><span class="mf">1</span><span class="p">];</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">first</span><span class="o">?</span><span class="p">.</span><span class="nx">type</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s2">"Identifier"</span><span class="w"> </span><span class="o">||</span>
+<span class="w">            </span><span class="nx">first</span><span class="p">.</span><span class="nx">name</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s2">"requireAuth"</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">          </span><span class="nx">context</span><span class="p">.</span><span class="nx">report</span><span class="p">({</span><span class="w"> </span><span class="nx">node</span><span class="p">,</span><span class="w"> </span><span class="nx">messageId</span><span class="o">:</span><span class="w"> </span><span class="s2">"missing"</span><span class="w"> </span><span class="p">});</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">};</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">};</span></pre></figure>
+<p>ESLint turns the file into a tree of code elements. Each function call is a <code>CallExpression</code>. ESLint visits each one and hands it to the rule as <code>node</code>.</p>
+<ul><li><code>node.callee</code> tells us what’s being called. We look for direct calls like <code>app.get</code> and <code>app.post</code>.</li><li><code>args[0]</code> is the path. <code>args[1]</code> is the first function after it. We expect the name <code>requireAuth</code>.</li><li><code>context.report</code> tells ESLint where to show the message defined in <code>meta</code>. The message is the output of the rule.</li></ul>
+<h2>3. Enable it</h2>
+<figure><figcaption>eslint.config.mjs</figcaption><pre><span class="k">import</span><span class="w"> </span><span class="nx">requireAuth</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"./eslint-rules/require-auth.mjs"</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="p">[{</span>
+<span class="w">  </span><span class="nx">files</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"src/routes/**/*.js"</span><span class="p">],</span>
+<span class="w">  </span><span class="nx">plugins</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">local</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">rules</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s2">"require-auth"</span><span class="o">:</span><span class="w"> </span><span class="nx">requireAuth</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nx">rules</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s2">"local/require-auth"</span><span class="o">:</span><span class="w"> </span><span class="s2">"error"</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}];</span></pre></figure>
+<p>The config gives the rule a local name, selects JavaScript files under <code>src/routes</code> and sets the severity to <code>error</code>. If you already have a flat config, add this entry to its array and keep your existing rules.</p>
+<h2>4. Prove it catches the mistake</h2>
+<p>From the project root, run <code>npx eslint .</code> with the original line in place.</p>
+<figure><figcaption>Terminal · before</figcaption><pre>src/routes/users.js
+  1:1  error  Put requireAuth immediately after the path  local/require-auth
+
+✖ 1 problem (1 error, 0 warnings)</pre></figure>
+<p>Now replace that line and run the same command again.</p>
+<figure><figcaption>src/routes/users.js · after</figcaption><pre>app.get("/users", requireAuth, getUsers);</pre></figure>
+<p class="good"><strong>Pass.</strong> The rule reports no errors for this line. ESLint normally stays silent on success.</p>
+<h2>5. Make it automatic</h2>
+<p>Enable the ESLint extension in your editor for feedback as you type. Have the agent run the command after edits. Run it again in continuous integration (CI), the automated checks on a pull request, and require it to pass before merging.</p>
+<aside><strong>Where this rule falls short</strong><p>It assumes every matched route is private. It flags public routes and aliases, misses calls like <code>router.get</code>, and trusts the name <code>requireAuth</code>. It cannot tell whether that function actually blocks anyone. Adapt the scope to your project and test the behavior.</p></aside>
+<a href="https://eslint.org/docs/latest/extend/custom-rules">ESLint’s guide to custom rules ↗</a>
+</section>
+<section id="types" hidden><div class="tag">03 / TypeScript</div>
+<h1>Require an <em>access policy.</em></h1>
+<p class="lead">Define what a complete endpoint looks like. TypeScript can then flag a missing or misspelled policy each time someone uses your endpoint function.</p>
+<h2>1. Put the type alongside your code</h2>
+<p>This example assumes an Express app with existing <code>requireAuth</code> and <code>requireAdmin</code> middleware. The first checks identity. The second checks permission. Install the compiler and Express type definitions with <code>npm install -D typescript@5 @types/express@5</code> for Express 5.</p>
+<figure><figcaption>Project folder</figcaption><pre>my-project/
+├── src/
+│   ├── types/endpoint.ts       ← allowed inputs
+│   ├── lib/createEndpoint.ts   ← registers the route
+│   ├── lib/auth.ts             ← existing middleware
+│   └── routes/users.ts         ← uses the function
+├── tsconfig.json
+└── package.json</pre></figure>
+<h2>2. Describe a valid endpoint</h2>
+<figure><figcaption>src/types/endpoint.ts</figcaption><pre><span class="k">import</span><span class="w"> </span><span class="kr">type</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">RequestHandler</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"express"</span><span class="p">;</span>
+
+<span class="k">export</span><span class="w"> </span><span class="kr">type</span><span class="w"> </span><span class="nx">Endpoint</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">path</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">method</span><span class="o">:</span><span class="w"> </span><span class="s2">"get"</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="s2">"post"</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="s2">"put"</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="s2">"patch"</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="s2">"delete"</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">authorization</span><span class="o">:</span><span class="w"> </span><span class="s2">"public"</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="s2">"authenticated"</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="s2">"admin"</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">handler</span><span class="o">:</span><span class="w"> </span><span class="kt">RequestHandler</span><span class="p">;</span>
+<span class="p">};</span></pre></figure>
+<p>Every property here is required. Writing <code>authorization?</code> would make it optional. The vertical bars mean “or,” so the only accepted strings are <code>"public"</code>, <code>"authenticated"</code> and <code>"admin"</code>. Your editor can suggest these choices as you type.</p>
+<h2>3. Use the type in a function</h2>
+<figure><figcaption>src/lib/createEndpoint.ts</figcaption><pre><span class="k">import</span><span class="w"> </span><span class="kr">type</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Express</span><span class="p">,</span><span class="w"> </span><span class="nx">RequestHandler</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"express"</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="kr">type</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Endpoint</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"../types/endpoint.js"</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">requireAuth</span><span class="p">,</span><span class="w"> </span><span class="nx">requireAdmin</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"./auth.js"</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">checks</span><span class="o">:</span><span class="w"> </span><span class="kt">Record</span><span class="o">&lt;</span><span class="nx">Endpoint</span><span class="p">[</span><span class="s2">"authorization"</span><span class="p">],</span><span class="w"> </span><span class="nx">RequestHandler</span><span class="p">[]</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">public</span><span class="o">:</span><span class="w"> </span><span class="p">[],</span>
+<span class="w">  </span><span class="nx">authenticated</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="nx">requireAuth</span><span class="p">],</span>
+<span class="w">  </span><span class="nx">admin</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="nx">requireAuth</span><span class="p">,</span><span class="w"> </span><span class="nx">requireAdmin</span><span class="p">]</span>
+<span class="p">};</span>
+
+<span class="k">export</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">createEndpoint</span><span class="p">(</span><span class="nx">app</span><span class="o">:</span><span class="w"> </span><span class="kt">Express</span><span class="p">,</span><span class="w"> </span><span class="nx">endpoint</span><span class="o">:</span><span class="w"> </span><span class="kt">Endpoint</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">method</span><span class="p">,</span><span class="w"> </span><span class="nx">path</span><span class="p">,</span><span class="w"> </span><span class="nx">authorization</span><span class="p">,</span><span class="w"> </span><span class="nx">handler</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">endpoint</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">app</span><span class="p">[</span><span class="nx">method</span><span class="p">](</span><span class="nx">path</span><span class="p">,</span><span class="w"> </span><span class="p">...</span><span class="nx">checks</span><span class="p">[</span><span class="nx">authorization</span><span class="p">],</span><span class="w"> </span><span class="nx">handler</span><span class="p">);</span>
+<span class="p">}</span></pre></figure>
+<p><code>endpoint: Endpoint</code> tells the compiler to check every call to this function. The <code>Record</code> requires a list of middleware for every allowed policy. If you add a fourth policy, TypeScript will also ask you to define its list.</p>
+<p>When the app runs, <code>...checks[authorization]</code> inserts the selected functions before the handler. For <code>"admin"</code>, Express checks sign-in first, then admin permission, then calls the handler. For <code>"public"</code>, the list is empty.</p>
+<p>The <code>.js</code> import paths refer to the files as Node would see them after compilation. TypeScript resolves them to the corresponding source files.</p>
+<h2>4. Turn on project checks</h2>
+<figure><figcaption>tsconfig.json</figcaption><pre><span class="p">{</span>
+<span class="w">  </span><span class="nt">"compilerOptions"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"strict"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"noEmit"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"target"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ES2022"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"module"</span><span class="p">:</span><span class="w"> </span><span class="s2">"NodeNext"</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"include"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"src"</span><span class="p">]</span>
+<span class="p">}</span></pre></figure>
+<p><code>strict</code> enables stricter checks. <code>noEmit</code> lets you check the project without writing JavaScript files. Add the following script to your existing <code>scripts</code> object.</p>
+<figure><figcaption>package.json · scripts entry</figcaption><pre>"typecheck": "tsc --noEmit"</pre></figure>
+<h2>5. Try the original mistake</h2>
+<p>Assume <code>app</code> and <code>getUsers</code> are already defined in the route module. Save this call and run <code>npm run typecheck</code>.</p>
+<figure><figcaption>src/routes/users.ts · before</figcaption><pre>import { createEndpoint } from "../lib/createEndpoint.js";
+
+createEndpoint(app, {
+  method: "get",
+  path: "/users",
+  handler: getUsers
+});</pre></figure>
+<p class="bad"><strong>Fails with TS2345.</strong> Property 'authorization' is missing in the supplied object but required in type 'Endpoint'.</p>
+<p>Keep the import and replace the call with this one.</p>
+<figure><figcaption>src/routes/users.ts · after</figcaption><pre>createEndpoint(app, {
+  method: "get",
+  path: "/users",
+  authorization: "authenticated",
+  handler: getUsers
+});</pre></figure>
+<p class="good"><strong>Pass.</strong> Run the same command again. The object now satisfies the type.</p>
+<p>Try changing the value to <code>"authenticted"</code>. The typo fails because it’s outside the allowed set. An intentionally public health check can use the same function.</p>
+<figure><figcaption>Example · public route</figcaption><pre>createEndpoint(app, {
+  method: "get",
+  path: "/health",
+  authorization: "public",
+  handler: healthCheck
+});</pre></figure>
+<h2>6. Make it automatic</h2>
+<p>VS Code includes TypeScript diagnostics. Run <code>npm run typecheck</code> after agent edits and in CI to check the full project, including files you haven’t opened.</p>
+<aside><strong>What if the agent calls Express directly?</strong><p><code>app.get("/users", getUsers)</code> never uses the <code>Endpoint</code> type. TypeScript can accept it. A lint rule can flag direct route registration outside the shared function.</p></aside>
+<a href="https://www.typescriptlang.org/docs/handbook/2/everyday-types.html">TypeScript handbook on object and literal types ↗</a>
+</section>
+<section id="tests" hidden>
+<div class="tag">04 / Node.js + Supertest</div>
+<h1>Test <em>every endpoint.</em></h1>
+<p class="lead">If a stranger asks for the user list, does the server actually say no? An automated integration test sends that request through Express and checks the response.</p>
+<div class="grid"><article><h3 class="bad">Before the fix · 200 OK</h3><p>An anonymous visitor asks for <code>GET /users</code>. Express runs <code>getUsers</code> and returns the list. The test expected 401, so it fails.</p></article><article><h3 class="good">After the fix · 401 Unauthorized</h3><p><code>requireAuth</code> stops the request. The test passes. A second request confirms that a signed-in visitor can still get the list.</p></article></div>
+<h2>1. Define the expected behavior</h2>
+<p>Our app has three endpoints. We’ll try each one as three different visitors. A <strong>200</strong> means success, <strong>401</strong> means the visitor needs to sign in, and <strong>403</strong> means the signed-in visitor lacks permission.</p>
+<table><thead><tr><th>Route</th><th>Anonymous</th><th>Member</th><th>Admin</th></tr></thead><tbody>
+<tr><td>GET /users</td><td>401</td><td>200</td><td>200</td></tr>
+<tr><td>GET /health</td><td>200</td><td>200</td><td>200</td></tr>
+<tr><td>GET /audit</td><td>401</td><td>403</td><td>200</td></tr></tbody></table>
+<p>That gives us nine tests. Checking the successful requests matters too. A server that rejects everyone would pass a test that only checks anonymous requests.</p>
+<h2>2. Set up the example</h2>
+<p>Use an empty folder and Node.js 22 or newer. Node includes a test runner and an assertion library. Supertest sends HTTP requests to your Express app without requiring you to start a separate server.</p>
+<figure><figcaption>Terminal · project root</figcaption><pre>npm init -y
+npm install express@5
+npm install -D supertest@7
+mkdir src test</pre></figure>
+<figure><figcaption>Project folder</figcaption><pre>my-project/
+├── src/app.mjs           ← app and its routes
+├── test/access.test.mjs  ← one test suite for all routes
+└── package.json</pre></figure>
+<h2>3. Build the same /users route</h2>
+<p>Save this working version first. The function creates a fresh app for each visitor. We simulate the identity normally supplied by a login session, so the real route handlers and permission checks run without a database.</p>
+<figure><figcaption>src/app.mjs</figcaption><pre><span class="k">import</span><span class="w"> </span><span class="nx">express</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"express"</span><span class="p">;</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">requireAuth</span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">req</span><span class="p">.</span><span class="nx">user</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">sendStatus</span><span class="p">(</span><span class="mf">401</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">next</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">requireAdmin</span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">.</span><span class="nx">user</span><span class="p">.</span><span class="nx">role</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s2">"admin"</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">sendStatus</span><span class="p">(</span><span class="mf">403</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">next</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="k">export</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">createApp</span><span class="p">(</span><span class="nx">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">app</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">express</span><span class="p">();</span>
+<span class="w">  </span><span class="c1">// Demo only. Simulate the result of session lookup.</span>
+<span class="w">  </span><span class="nx">app</span><span class="p">.</span><span class="nx">use</span><span class="p">((</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">,</span><span class="w"> </span><span class="nx">next</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">req</span><span class="p">.</span><span class="nx">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">user</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">next</span><span class="p">();</span>
+<span class="w">  </span><span class="p">});</span>
+
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">getUsers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">([</span><span class="s2">"Ada"</span><span class="p">]);</span>
+<span class="w">  </span><span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/users"</span><span class="p">,</span><span class="w"> </span><span class="nx">requireAuth</span><span class="p">,</span><span class="w"> </span><span class="nx">getUsers</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/health"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">sendStatus</span><span class="p">(</span><span class="mf">200</span><span class="p">));</span>
+<span class="w">  </span><span class="nx">app</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"/audit"</span><span class="p">,</span><span class="w"> </span><span class="nx">requireAuth</span><span class="p">,</span><span class="w"> </span><span class="nx">requireAdmin</span><span class="p">,</span>
+<span class="w">    </span><span class="p">(</span><span class="nx">req</span><span class="p">,</span><span class="w"> </span><span class="nx">res</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">res</span><span class="p">.</span><span class="nx">json</span><span class="p">([]));</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">app</span><span class="p">;</span>
+<span class="p">}</span></pre></figure>
+<p>The demo accepts an identity from the test code. In your real app, keep your session verification in place and use test accounts or signed test sessions. This example checks access decisions and leaves login itself untested.</p>
+<h2>4. Write one test that scales</h2>
+<p>We could write a separate test for <code>/users</code>, but someone would have to remember to add another for <code>/projects</code>. Instead, ask Express which routes exist, then generate three tests for each one.</p>
+<figure><figcaption>test/access.test.mjs</figcaption><pre><span class="k">import</span><span class="w"> </span><span class="nx">test</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"node:test"</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">assert</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"node:assert/strict"</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">request</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"supertest"</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">createApp</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"../src/app.mjs"</span><span class="p">;</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">discover</span><span class="p">(</span><span class="nx">app</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">routes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[];</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">const</span><span class="w"> </span><span class="nx">layer</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="nx">app</span><span class="p">.</span><span class="nx">router</span><span class="p">.</span><span class="nx">stack</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">layer</span><span class="p">.</span><span class="nx">route</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">assert</span><span class="p">.</span><span class="nx">ok</span><span class="p">(</span><span class="o">!</span><span class="nx">layer</span><span class="p">.</span><span class="nx">handle</span><span class="p">.</span><span class="nx">stack</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="nx">layer</span><span class="p">.</span><span class="nx">handle</span><span class="p">.</span><span class="nx">handle</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">"Add support for mounted routers or sub-apps"</span><span class="p">);</span>
+<span class="w">      </span><span class="k">continue</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">path</span><span class="p">,</span><span class="w"> </span><span class="nx">methods</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">layer</span><span class="p">.</span><span class="nx">route</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">assert</span><span class="p">.</span><span class="nx">ok</span><span class="p">(</span><span class="ow">typeof</span><span class="w"> </span><span class="nx">path</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">"string"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="sr">/^[/a-zA-Z0-9_-]+$/</span><span class="p">.</span><span class="nx">test</span><span class="p">(</span><span class="nx">path</span><span class="p">),</span>
+<span class="w">      </span><span class="s2">"Supply a concrete URL for this route pattern"</span><span class="p">);</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">const</span><span class="w"> </span><span class="nx">method</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="nb">Object</span><span class="p">.</span><span class="nx">keys</span><span class="p">(</span><span class="nx">methods</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">assert</span><span class="p">.</span><span class="nx">ok</span><span class="p">([</span><span class="s2">"get"</span><span class="p">,</span><span class="w"> </span><span class="s2">"post"</span><span class="p">,</span><span class="w"> </span><span class="s2">"put"</span><span class="p">,</span><span class="w"> </span><span class="s2">"patch"</span><span class="p">,</span><span class="w"> </span><span class="s2">"delete"</span><span class="p">].</span><span class="nx">includes</span><span class="p">(</span><span class="nx">method</span><span class="p">),</span>
+<span class="w">        </span><span class="s2">"Add support for "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">method</span><span class="p">);</span>
+<span class="w">      </span><span class="nx">routes</span><span class="p">.</span><span class="nx">push</span><span class="p">({</span><span class="w"> </span><span class="nx">method</span><span class="p">,</span><span class="w"> </span><span class="nx">path</span><span class="w"> </span><span class="p">});</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="nx">assert</span><span class="p">.</span><span class="nx">ok</span><span class="p">(</span><span class="nx">routes</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">0</span><span class="p">,</span><span class="w"> </span><span class="s2">"No routes found"</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">routes</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="c1">// Expected status order: anonymous, member, admin.</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">policies</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="s2">"GET /health"</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="mf">200</span><span class="p">,</span><span class="w"> </span><span class="mf">200</span><span class="p">,</span><span class="w"> </span><span class="mf">200</span><span class="p">],</span>
+<span class="w">  </span><span class="s2">"GET /audit"</span><span class="o">:</span><span class="w">  </span><span class="p">[</span><span class="mf">401</span><span class="p">,</span><span class="w"> </span><span class="mf">403</span><span class="p">,</span><span class="w"> </span><span class="mf">200</span><span class="p">]</span>
+<span class="p">};</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">visitors</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">  </span><span class="p">[</span><span class="s2">"anonymous"</span><span class="p">,</span><span class="w"> </span><span class="kc">null</span><span class="p">],</span>
+<span class="w">  </span><span class="p">[</span><span class="s2">"member"</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">role</span><span class="o">:</span><span class="w"> </span><span class="s2">"member"</span><span class="w"> </span><span class="p">}],</span>
+<span class="w">  </span><span class="p">[</span><span class="s2">"admin"</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">role</span><span class="o">:</span><span class="w"> </span><span class="s2">"admin"</span><span class="w"> </span><span class="p">}]</span>
+<span class="p">];</span>
+
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">method</span><span class="p">,</span><span class="w"> </span><span class="nx">path</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="nx">discover</span><span class="p">(</span><span class="nx">createApp</span><span class="p">()))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">method</span><span class="p">.</span><span class="nx">toUpperCase</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s2">" "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">path</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">expected</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">policies</span><span class="p">[</span><span class="nx">key</span><span class="p">]</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="p">[</span><span class="mf">401</span><span class="p">,</span><span class="w"> </span><span class="mf">200</span><span class="p">,</span><span class="w"> </span><span class="mf">200</span><span class="p">];</span>
+
+<span class="w">  </span><span class="nx">visitors</span><span class="p">.</span><span class="nx">forEach</span><span class="p">(([</span><span class="nx">name</span><span class="p">,</span><span class="w"> </span><span class="nx">user</span><span class="p">],</span><span class="w"> </span><span class="nx">i</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">test</span><span class="p">(</span><span class="nx">key</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s2">" · "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">name</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="kd">const</span><span class="w"> </span><span class="nx">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">request</span><span class="p">(</span><span class="nx">createApp</span><span class="p">(</span><span class="nx">user</span><span class="p">))[</span><span class="nx">method</span><span class="p">](</span><span class="nx">path</span><span class="p">);</span>
+<span class="w">      </span><span class="nx">assert</span><span class="p">.</span><span class="nx">equal</span><span class="p">(</span><span class="nx">response</span><span class="p">.</span><span class="nx">status</span><span class="p">,</span><span class="w"> </span><span class="nx">expected</span><span class="p">[</span><span class="nx">i</span><span class="p">]);</span>
+<span class="w">    </span><span class="p">});</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="p">}</span></pre></figure>
+<h3>How the pieces work together</h3>
+<ol><li><strong>Find the endpoints.</strong> <code>discover</code> walks Express’s list of registered routes. It treats <code>GET /users</code> and <code>POST /users</code> as separate endpoints. It fails if it finds no routes.</li>
+<li><strong>Choose the expected result.</strong> The default <code>[401, 200, 200]</code> means “sign-in required.” Only exceptions need entries in <code>policies</code>. The table expresses the intended behavior independently of the middleware. If the agent removes <code>requireAuth</code>, the expectation stays the same.</li>
+<li><strong>Send each request.</strong> For a member visiting the user list, the dynamic call becomes <code>request(createApp({ role: "member" })).get("/users")</code>. Express runs the middleware and handler in order.</li>
+<li><strong>Compare actual and expected.</strong> <code>assert.equal</code> checks the HTTP status. The test name identifies the method, path and visitor so you know what broke.</li></ol>
+<h2>5. Prove the test catches the old bug</h2>
+<p>Run the suite from the project root. All nine cases should pass.</p>
+<figure><figcaption>Terminal</figcaption><pre>node --test --test-reporter=spec</pre></figure>
+<p>Now replace the protected line in <code>src/app.mjs</code> with the agent’s original mistake and run the command again.</p>
+<figure><figcaption>src/app.mjs · deliberately broken</figcaption><pre>app.get("/users", getUsers);</pre></figure>
+<figure><figcaption>Test output · abbreviated</figcaption><pre>✖ GET /users · anonymous
+  200 !== 401
+
+ℹ pass 8
+ℹ fail 1</pre></figure>
+<p>The server returned 200 when the test expected 401. Restore the middleware and rerun the suite.</p>
+<figure><figcaption>src/app.mjs · fixed</figcaption><pre>app.get("/users", requireAuth, getUsers);</pre></figure>
+<p class="good"><strong>9 passed, 0 failed.</strong> You’ve shown that the check can detect the original mistake.</p>
+<h2>6. Add a future endpoint</h2>
+<p>Insert this line just before <code>return app</code>. Leave the test file untouched.</p>
+<figure><figcaption>src/app.mjs · new route</figcaption><pre>app.get("/projects", (req, res) => res.json([]));</pre></figure>
+<p>Run the suite again. Discovery finds four routes, so there are now twelve cases. The new route has no exception in the policy table. It automatically inherits the sign-in requirement.</p>
+<figure><figcaption>Test output · abbreviated</figcaption><pre>✖ GET /projects · anonymous
+  200 !== 401
+
+ℹ pass 11
+ℹ fail 1</pre></figure>
+<p>Replace that new line with the protected version.</p>
+<figure><figcaption>src/app.mjs · corrected route</figcaption><pre>app.get("/projects", requireAuth, (req, res) => res.json([]));</pre></figure>
+<p class="good"><strong>12 passed, 0 failed.</strong> The same test found the mistake on a route that didn’t exist when you wrote it.</p>
+<aside><strong>What if the new route should be public or admin-only?</strong><p>Specify that decision in the test’s policy table after review. For example, an admin-only projects list should expect <code>"GET /projects": [401, 403, 200]</code>. Discovery can find a route automatically. It cannot infer who ought to have access.</p></aside>
+<h2>7. Keep coverage reliable</h2>
+<p>Run <code>node --test</code> after edits and in CI on every pull request. Use an isolated test database for routes that write data. Keep these limits in mind when adapting the demo.</p>
+<ul><li><strong>Discovery.</strong> This example covers every explicitly registered, top-level route in this app. It uses Express 5 internals that can change between versions. It supports simple literal paths and five HTTP methods. It stops on standard mounted routers, route patterns and unsupported methods so you can extend it. Custom middleware that serves requests directly may escape discovery.</li>
+<li><strong>Real inputs.</strong> For <code>/users/:id</code>, provide a real test ID. For a POST route, send a valid body and expect the correct success code, such as 201. Otherwise a validation error could obscure the access check.</li>
+<li><strong>Response content.</strong> A status alone cannot prove that a response contains the right data. Add assertions on the response body and check that one account cannot read another account’s private records.</li></ul>
+<p>A lint rule can flag a missing middleware name. A type can require a policy. This test checks the result a visitor actually receives, even when the code looks correct.</p>
+<a href="https://nodejs.org/api/test.html">Node test runner ↗</a> &nbsp; · &nbsp; <a href="https://github.com/forwardemail/supertest">Supertest documentation ↗</a>
+</section>
+<section id="compare" hidden>
+<div class="tag">05 / Choosing your checks</div>
+<h1>Which checks <em>do you need?</em></h1>
+<p class="lead">For a private endpoint like <code>GET /users</code>, start with an automated test. Add types to make the policy mandatory. Add lint if someone can bypass the typed function.</p>
+<h2>What each check tells you</h2>
+<table>
+<thead><tr><th scope="col">Lint rules</th><th scope="col">Type checks</th><th scope="col">Automated tests</th></tr></thead>
+<tbody>
+<tr><td>Did the agent follow the coding rule?</td><td>Did the agent supply a valid policy?</td><td>Did the server grant or deny access correctly?</td></tr>
+<tr><td>ESLint inspects the code for patterns, such as missing middleware.</td><td>TypeScript checks calls against the declared inputs of <code>createEndpoint</code>.</td><td>Supertest sends requests and compares the responses with your expectations.</td></tr>
+<tr><td>Runs in the editor or with <code>npx eslint .</code></td><td>Runs in the editor or with <code>npm run typecheck</code></td><td>Runs the app during <code>node --test</code>, locally or in CI.</td></tr>
+<tr><td>Covers new routes that match the rule in the files it scans.</td><td>Covers new calls to the typed function in checked code.</td><td>The discovery loop in tab 4 covers new routes it recognizes. Each needs a valid request and accurate expectations.</td></tr>
+<tr><td>Can miss an unfamiliar way of registering routes.</td><td>Accepts a valid policy even when it’s wrong for that route.</td><td>Can miss a role, input or response detail that nobody tested.</td></tr>
+</tbody></table>
+<h2>Why use all three?</h2>
+<p>Imagine three different edits to the same private route. Each check gives you information the others can miss.</p>
+<ol>
+<li><strong>The agent skips the helper.</strong> It writes <code>app.get("/users", getUsers)</code>. Express accepts that call, so TypeScript sees no missing field. A lint rule can flag the direct call immediately, before the access test runs.</li>
+<li><strong>The agent uses the helper but forgets the policy.</strong> The lint rule is satisfied. TypeScript points to the missing <code>authorization</code> property and suggests the allowed values as the agent edits.</li>
+<li><strong>The agent selects <code>"public"</code>.</strong> The code follows the rule and the value is valid. The anonymous request gets 200 instead of 401. The test catches the mistake because its expected result comes from the access requirement, independently of the code.</li>
+</ol>
+<aside><strong>How the lint rule changes in a typed project</strong>
+<p>Tab 2 checks the position of <code>requireAuth</code> in JavaScript. When combining all three, configure ESLint for TypeScript and change the rule to flag direct registrations outside the shared helper. Allow the helper itself to call Express. This way each tool has a different job.</p></aside>
+<h2>When is one enough?</h2>
+<p>Choose one when it answers the whole question you’re asking. For authorization, only the request test here shows what a visitor actually receives.</p>
+<ul>
+<li><strong>Lint alone</strong> works for a coding convention. For example, only one file may import a legacy router. ESLint can flag that import anywhere else.</li>
+<li><strong>Types alone</strong> work when you only need to reject missing or misspelled policy values and every caller uses the typed function. A second rule checking the same field adds little.</li>
+<li><strong>Tests alone</strong> are a practical starting point when routes use several coding styles and you just need to verify access. Check both allowed and denied requests. You’ll get feedback when the suite runs.</li>
+</ul>
+<h2>When are two enough?</h2>
+<div class="grid">
+<article><h3>Types + tests</h3><p><strong>Use for a centralized TypeScript app.</strong> Route modules export typed objects and never receive the Express app. Types require the policy. Tests verify the result. With no direct route registration available to those modules, a custom lint rule adds little.</p></article>
+<article><h3>Lint + tests</h3><p><strong>Use for an existing JavaScript app.</strong> Routes follow a consistent pattern. Lint catches missing middleware while editing. Tests catch a broken <code>requireAuth</code> function even when it appears in the right place.</p></article>
+</div>
+<article><h3>Lint + types</h3><p><strong>Use for a source-code requirement.</strong> If the goal is to require the shared helper and a valid policy, these checks cover both rules within their scope. They cannot establish that the server protects real data. Keep request tests for private routes.</p></article>
+<h2>How to decide what to add next</h2>
+<p>Suppose a test already catches an anonymous visitor reading <code>/users</code>. Look at the cause. If agents repeatedly omit the policy, make it required in the type. If they bypass the helper, add lint. If the policy is present but the middleware grants access to the wrong role, add that visitor to the test.</p>
+<aside><strong>For this example, use all three when direct Express calls are possible.</strong><p>Run lint and type checks as you edit, run the access suite after route changes, and require all three in CI. If one check already catches the mistake early and reliably, spend the next effort on a failure it misses.</p></aside>
+<h2>A prompt to reuse</h2>
+<figure><figcaption>For your coding agent</figcaption><pre style="white-space:pre-wrap">Fix the missing permission check on GET /users. Show me a failing anonymous request before the fix and a passing one afterward. Verify signed-in users still have access. Check whether the same mistake could happen on future routes. Add a type or lint rule if it catches the cause earlier, and explain what each check still misses.</pre></figure>
+</section>
+</main>
+<script>
+const tabs=[...document.querySelectorAll('[role=tab]')], pages=[...document.querySelectorAll('section')];
+function select(i,focus=true){
+ tabs.forEach((t,j)=>{
+  t.setAttribute('aria-selected',i===j);
+  t.tabIndex=i===j?0:-1;
+  pages[j].hidden=i!==j;
+ });
+ if(focus){tabs[i].focus();window.scrollTo(0,0)}
+}
+tabs.forEach((t,i)=>{
+ const page=pages[i];
+ t.id='tab-'+page.id;t.setAttribute('aria-controls',page.id);
+ page.setAttribute('role','tabpanel');page.setAttribute('aria-labelledby',t.id);page.tabIndex=0;
+ t.onclick=()=>select(i);
+ t.onkeydown=e=>{
+  const k={ArrowRight:(i+1)%tabs.length,ArrowLeft:(i+tabs.length-1)%tabs.length,Home:0,End:tabs.length-1}[e.key];
+  if(typeof k==='number'){e.preventDefault();select(k)}
+ };
+ const next=document.createElement('button');next.className='next';
+ next.textContent=['Explore lint rules →','Explore type checks →','Explore automated tests →','Compare all three →','Back to the start ↑'][i];
+ next.onclick=()=>select((i+1)%tabs.length);page.append(next);
+});
+select(0,false);
+document.querySelectorAll('figcaption').forEach(c=>{
+ const b=document.createElement('button');b.textContent='Copy';c.append(b);
+ b.onclick=async()=>{
+  const pre=c.nextElementSibling;
+  try{await navigator.clipboard.writeText(pre.textContent);b.textContent='Copied'}
+  catch{const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent=document.execCommand?.('copy')?'Copied':'Selected'}
+  setTimeout(()=>b.textContent='Copy',1800)
+ };
+});
+</script></body></html>
