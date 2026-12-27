@@ -2,7 +2,7 @@
 
 [**Open the interactive guide on GitHub Pages →**](https://az9713.github.io/shift-left-what-it-means/)
 
-[![Preview of the guide showing how an automated check moves feedback from human review to the editor](preview.png)](https://az9713.github.io/shift-left-what-it-means/)
+[![Development workflow showing where lint rules, type checks and automated tests catch mistakes](preview.png)](https://az9713.github.io/shift-left-what-it-means/)
 
 Imagine you catch an AI agent exposing a private user list during code review. You fix the code that answers requests for the list. What would catch the same mistake tomorrow, before you have to point it out again?
 
@@ -10,7 +10,7 @@ That’s what **shifting left** means. Move the feedback earlier in development.
 
 ## New to web development?
 
-Start with **Web basics**. Choose a visitor, request a list of members, and switch off the access checks. You can see the mistake without installing anything or writing code.
+The opening diagram maps a change from planning through release. Start with **Web basics**. Choose a visitor, request a list of members, and switch off the access checks. You can see the mistake without installing anything or writing code.
 
 Then open **CI/CD** to follow a fix from a developer’s computer to the live website. Continuous integration (CI) checks changes as a team combines its work. Continuous delivery or deployment (CD) prepares or publishes a working version.
 

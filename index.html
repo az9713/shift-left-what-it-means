@@ -24,29 +24,63 @@ figcaption button:hover,.next{background:#5744c8}
 #compare tbody td{font-weight:400;width:auto;overflow-wrap:anywhere}
 #compare tbody tr:first-child td{font-weight:650}
 @media(max-width:600px){#compare table{font-size:14px}#compare th,#compare td{font-size:13px;padding:10px 6px;overflow-wrap:anywhere}#compare th{position:sticky;top:60px}}
-nav div{max-width:1080px}nav button{font-size:15px}nav button:nth-child(5){flex:1.4}
+nav div{max-width:1080px}nav button{font-size:15px}nav button:nth-child(6){flex:1.45}
 .demo label{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;margin:5px 16px 10px 0;font-size:15px}
 .demo select{font:inherit;color:inherit;background:transparent;padding:7px;border:1px solid #8786ad;border-radius:6px}
 .demo option{background:#20243a;color:white}.demo input{width:18px;height:18px;accent-color:#7966ea}
 .demo output{display:block;padding:16px;background:#171b2b;color:#efefff;border-radius:8px;margin-top:9px}
 summary{cursor:pointer;color:var(--blue);font-weight:bold}details{margin:20px 0}
 @media(max-width:990px){nav b{display:none}nav button{font-size:14px}}
-@media(max-width:760px){nav div{display:grid;grid-template-columns:repeat(4,1fr)}nav button{padding:9px 2px;font-size:13px}nav button:nth-child(5){grid-column:span 2}#compare th{position:static}}
+@media(max-width:760px){nav div{display:grid;grid-template-columns:repeat(4,1fr)}nav button{padding:9px 2px;font-size:13px}#compare th{position:static}}
 @media print{.demo output{color:black;background:none}}
+nav button:nth-child(4),nav button:nth-child(7){border-left:1px solid var(--line)}
+.journey{background:#1c2035;color:#edf0ff;border:1px solid #383e5a;border-radius:16px;padding:24px;margin:28px 0 20px}
+.journey .tag{color:#c1baff}
+.path{display:grid;grid-template-columns:repeat(5,1fr);list-style:none;padding:0;margin:20px 0;gap:24px}
+.path li{margin:0;position:relative;font:15px/1.45 system-ui;color:#cbd0e4}
+.path small{display:block;color:#c1baff;border-top:2px solid #8b80dc;padding-top:12px;letter-spacing:.04em}
+.path li:not(:last-child):after{content:'→';position:absolute;top:-16px;right:-22px;font-size:20px;color:#bcb5ff}
+.path strong{display:block;color:#fff;font-size:16px;margin:7px 0}
+.path span{display:block;color:#93f1c9;font-size:14px;font-weight:650;margin-top:10px}
+.return{display:flex;align-items:center;gap:12px;border-top:1px solid #414762;padding-top:12px;font-size:15px;color:#d9d6ff}
+.return b{font-size:24px;color:#93f1c9}
+@media(max-width:850px){
+.path{display:block}
+.path li{padding:0 0 20px 22px;border-left:2px solid #7871b5}
+.path li:last-child{padding-bottom:0}
+.path li:before{content:"";position:absolute;left:-6px;top:4px;width:10px;height:10px;background:#beb7ff;border-radius:50%}
+.path li:not(:last-child):after{content:"↓";top:auto;left:-8px;bottom:3px;right:auto;background:#1c2035;line-height:1}
+.path small{border:0;padding:0}.path strong,.path span{margin:3px 0}
+.journey{padding:18px}}
+@media(max-width:760px){
+nav div[role=tablist]{grid-template-columns:repeat(12,1fr)}
+nav button[role=tab]{grid-column:span 3;border-left:0}
+nav button[role=tab]:nth-child(-n+3){grid-column:span 4;border-top:1px solid var(--line);box-shadow:0 1px var(--line)}
+nav button[role=tab]:nth-child(7){border-left:1px solid var(--line)}
+}
+@media print{.journey{print-color-adjust:exact;break-inside:avoid}}
 </style></head><body>
 <header><svg viewBox="0 0 42 35" aria-hidden="true"><path d="M18 4L5 17.5 18 31M36 4L23 17.5 36 31" fill="none" stroke="#483bc2" stroke-width="6"/></svg>Engineering field guide<span>JavaScript &nbsp; / &nbsp; TypeScript</span></header>
 <nav><div role="tablist" aria-label="Guide chapters">
-<button role="tab"><b>01</b>Shift left</button><button role="tab"><b>02</b>Web basics</button><button role="tab"><b>03</b>Lint rules</button><button role="tab"><b>04</b>Type checks</button><button role="tab"><b>05</b>Automated tests</button><button role="tab"><b>06</b>CI/CD</button><button role="tab"><b>07</b>Compare</button>
+<button role="tab"><b>01</b>Shift left</button><button role="tab"><b>02</b>Web basics</button><button role="tab"><b>03</b>CI/CD</button><button role="tab"><b>04</b>Lint rules</button><button role="tab"><b>05</b>Type checks</button><button role="tab"><b>06</b>Automated tests</button><button role="tab"><b>07</b>Compare</button>
 </div></nav><main>
 <section id="intro">
 <div class="tag">01 / The idea</div>
 <h1>What does <em>shift left</em> mean?</h1>
 <p class="lead">Catch a mistake earlier in development. When you correct an AI coding agent, a tool that writes and edits code for you, ask it to add a check that will catch the same mistake next time.</p>
-<div class="track" role="img" aria-label="Move detection from human review back to the editor, earlier in development.">
-<small><span>Earlier · cheaper to fix</span><span>Later</span></small>
-<svg viewBox="0 0 800 50" preserveAspectRatio="none" aria-hidden="true"><path d="M100 37H700" stroke="#8386ad" stroke-width="2"/><path d="M500 30V18Q500 7 485 7H115Q100 7 100 20V26m-9-9 9 10 9-10" fill="none" stroke="#9af3c8" stroke-width="3"/><g fill="#c7c4fc"><circle cx="100" cy="37" r="8" fill="#9af3c8"/><circle cx="300" cy="37" r="6"/><circle cx="500" cy="37" r="6"/><circle cx="700" cy="37" r="6"/></g></svg>
-<div class="labels"><span>In the editor</span><span>Automated tests</span><span>Human review</span><span>Production</span></div></div>
-<p>Read the timeline from left to right. Imagine you spot a missing permission check during review. If the editor flags it while the agent is writing code, you’ve moved detection two steps to the left. That’s where the name comes from.</p>
+<div class="journey" role="group" aria-label="Development workflow for a private directory">
+<div class="tag">How a change reaches users</div>
+<ol class="path">
+<li><small>01 · Plan</small><strong>Set the rule</strong>Only signed-in members may see the directory.</li>
+<li><small>02 · Edit</small><strong>Write code</strong>Catch a missing access policy as you type.<span>Lint rules + type checks</span></li>
+<li><small>03 · Test</small><strong>Try it locally</strong>Check that a stranger is denied and a member gets in.<span>Automated tests</span></li>
+<li><small>04 · Review</small><strong>Share the change</strong>Continuous integration (CI) reruns checks while a teammate reviews the code.<span>Lint + types + tests</span></li>
+<li><small>05 · Release</small><strong>Merge &amp; deploy</strong>Combine the approved code, build it and publish it. Monitor the live site.<span>CD · Delivery or deployment</span></li>
+</ol>
+<div class="return"><b>↶</b> If a check fails, go back to the edit, fix the code and rerun the checks.</div>
+</div>
+<p>Imagine a visitor reports that the private directory is public. A test during review could have caught that earlier. If the cause was a missing policy, the editor could have caught it as you typed. Each move toward the start of the timeline is a <strong>shift left</strong>.</p>
+<details class="journeyMore"><summary>Why do the same checks run twice?</summary><p>On your computer, you get quick feedback while the code is fresh in your mind. On a shared computer, continuous integration (CI) checks everyone’s changes consistently, even if someone skipped a step at home. You can run all three checks locally, too.</p></details>
 <aside><h3>New to web development?</h3><p>Start with <strong>Web basics</strong> to see how a website decides who can view a private directory. Then try <strong>CI/CD</strong> to follow a fix from your computer to the live site. You can read both without installing anything.</p><p>Shifting left is a general habit. The tools in this guide are examples from web development. You can use them on your own computer or run them automatically when your team shares code.</p></aside>
 <h2>The two posts</h2>
 <div class="grid"><article><small>Dec 20</small><a href="https://x.com/poteto/status/2134680206749352047" target="_blank" rel="noopener">Lauren · @poteto ↗</a>
@@ -90,9 +124,57 @@ summary{cursor:pointer;color:var(--blue);font-weight:bold}details{margin:20px 0}
 <p><code>src/</code> is a folder for application code. Files ending in <code>.js</code> or <code>.mjs</code> contain JavaScript. The latter explicitly uses JavaScript modules, which let files share code through <code>export</code> and <code>import</code>. TypeScript files end in <code>.ts</code>.</p>
 <p><strong>npm</strong> usually comes with Node.js. It downloads reusable packages. <code>package.json</code> lists the packages a project needs and named commands called scripts. <code>package-lock.json</code> records the exact versions installed.</p>
 <ul><li><code>npm install -D eslint@9</code> adds ESLint version 9 as a development tool. The application doesn’t need that tool to serve visitors.</li><li><code>npx eslint .</code> runs ESLint on the current folder. The dot means “here.”</li><li><code>npm run typecheck</code> runs the command the project author named <code>typecheck</code>.</li></ul></details>
-<p>The next three chapters show different ways to protect the same directory. Read them independently. The automated tests chapter includes a complete example you can run in an empty folder.</p>
+<p>Next, follow a change from your computer to the live directory in CI/CD. Then explore the three checks individually. The Automated tests chapter includes a complete example you can run in an empty folder.</p>
 </section>
-<section id="lint" hidden><div class="tag">03 / JavaScript + ESLint</div>
+<section id="workflow" hidden>
+<div class="tag">03 / CI and CD</div>
+<h1>From an edit to a <em>release.</em></h1>
+<p class="lead">Your agent fixes the directory on your computer. How does a teammate know the fix works? How does the fixed version reach visitors?</p>
+<aside><strong>Three checks you’ll see along the way</strong><p>A lint rule looks for a coding pattern, such as skipping the sign-in check. A type check asks whether the developer supplied a valid access policy. An automated test asks the running app for the directory and verifies who gets in.</p><p>You can run all three on your computer. Continuous integration (CI) repeats them for the team. Continuous delivery or deployment (CD) prepares or publishes the checked version.</p></aside>
+<h2>1. Propose a change</h2>
+<p><strong>Git</strong> tracks a project’s history in a repository. <strong>GitHub</strong> hosts a shared copy online. Imagine that <code>main</code> is the version your team works from.</p>
+<ol><li>Create a <strong>branch</strong>, a separate line of work, so you can edit the route without changing <code>main</code>.</li>
+<li>Run the checks locally, on your computer. Save the changes in Git as a <strong>commit</strong> and <strong>push</strong> it to GitHub.</li>
+<li>Open a <strong>pull request</strong> (PR). This asks the team to review your changes and eventually combine them with <code>main</code>. Combining them is called a <strong>merge</strong>.</li></ol>
+<h2>2. Check the change on a clean machine</h2>
+<p><strong>Continuous integration (CI)</strong> means combining small changes frequently and checking that the shared project still works. A service such as GitHub Actions can run the checks automatically each time someone updates the pull request.</p>
+<p>A <strong>workflow</strong> is a saved set of instructions describing when to run and what to do. A <strong>runner</strong> is the computer that carries them out. It downloads the proposed code, installs the project’s dependencies and runs the commands you specify.</p>
+<aside><h3>What a failed check looks like</h3>
+<p>Someone marked the directory public. The code is valid, but an anonymous visitor can now read the list.</p>
+<ul><li class="good">Lint passed. The route uses the team’s shared function for registering endpoints.</li><li class="good">Types passed. “Public” is an allowed value.</li><li class="bad">Request test failed. Expected 401 and received 200.</li></ul>
+<p>If the team made this check required, GitHub blocks the merge. Change the policy to “authenticated” and push a new commit. The workflow runs again on the same pull request. A reviewer can inspect the fix and the results together.</p></aside>
+<h2>3. Read a real workflow</h2>
+<p>For the standalone Node.js project you’ll build in the Automated tests chapter, commit the app, tests, <code>package.json</code> and <code>package-lock.json</code> to GitHub. Save the following file in that project. YAML is a text format where indentation groups related instructions.</p>
+<figure><figcaption>.github/workflows/checks.yml</figcaption><pre>name: Check access
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: node --test</pre></figure>
+<p><code>on</code> selects the events that start the workflow. The <code>test</code> job uses a fresh Linux machine. The first two steps fetch the code and set up Node.js. <code>npm ci</code> installs the versions in the lockfile. <code>node --test</code> runs the tests. A failed assertion makes the command fail, which marks the job as failed.</p>
+<p>In a project that also has ESLint and TypeScript configured, insert <code>- run: npx eslint .</code> and <code>- run: npm run typecheck</code> immediately before the test step at the same indentation. GitHub runs only the checks you configure. To enforce them, require the job in the repository’s branch rules.</p>
+<h2>4. Deliver the working version</h2>
+<p>A <strong>build</strong> prepares something you can run, such as JavaScript generated from TypeScript. A <strong>deployment</strong> puts that version into an environment. Teams may first use <strong>staging</strong>, a private rehearsal environment, before deploying to <strong>production</strong>, the service real visitors use.</p>
+<div class="grid"><article><h3>Continuous delivery</h3><p>Each passing change is ready to release. A person can decide when to deploy it to production.</p></article><article><h3>Continuous deployment</h3><p>Every change that passes the release checks goes to production automatically. The next visitor can get the fix without a manual release step.</p></article></div>
+<p>Both practices are called <strong>CD</strong>. The workflow above stops after testing. Deployment requires separate steps. For example, this guide’s GitHub Pages deployment publishes static files from its <code>gh-pages</code> branch. The Express server in the examples would need a service that runs Node.js.</p>
+<h2>Where does shifting left fit?</h2>
+<p>Suppose a customer reports that the directory is public. A test in CI could have caught it before the merge. Running that test locally catches it before the push. If the cause was an omitted policy, a type check can flag it while the agent is still typing.</p>
+<p>The principle works outside web development too. A spreadsheet import can check required columns before it updates any records. That’s shifting left even if the project never uses GitHub, ESLint or TypeScript.</p>
+</section>
+<section id="lint" hidden><div class="tag">04 / JavaScript + ESLint</div>
 <h1>Spot a missing <em>check.</em></h1>
 <p class="lead">A linter checks code for patterns that might cause mistakes. ESLint is a linter for JavaScript. Think of a spelling checker that can also learn rules specific to your project.</p>
 <p>For example, ESLint’s built-in <code>no-undef</code> rule can flag a misspelled variable name if that name was never defined. ESLint has no way to guess that your directory is private. To teach it that convention, you write a custom rule.</p>
@@ -167,7 +249,7 @@ summary{cursor:pointer;color:var(--blue);font-weight:bold}details{margin:20px 0}
 <aside><strong>Where this rule falls short</strong><p>It assumes every matched route is private. It flags public routes and aliases, misses calls like <code>router.get</code>, and trusts the name <code>requireAuth</code>. It cannot tell whether that function actually blocks anyone. Adapt the scope to your project and test the behavior.</p></aside>
 <a href="https://eslint.org/docs/latest/extend/custom-rules">ESLint’s guide to custom rules ↗</a>
 </section>
-<section id="types" hidden><div class="tag">04 / TypeScript</div>
+<section id="types" hidden><div class="tag">05 / TypeScript</div>
 <h1>Require an <em>access policy.</em></h1>
 <p class="lead">TypeScript is a programming language that adds type checking to JavaScript. A type describes the values a piece of code expects. The checker can flag a mismatch before the program runs.</p>
 <h2>What is a type?</h2>
@@ -258,7 +340,7 @@ createEndpoint(app, {
 <a href="https://www.typescriptlang.org/docs/handbook/2/everyday-types.html">TypeScript handbook on object and literal types ↗</a>
 </section>
 <section id="tests" hidden>
-<div class="tag">05 / Node.js + Supertest</div>
+<div class="tag">06 / Node.js + Supertest</div>
 <h1>Test <em>every endpoint.</em></h1>
 <p class="lead">If a stranger asks for the user list, does the server actually say no? An automated test is a program that performs a task and checks the result for you. Here it plays the role of a visitor.</p>
 <p>A <strong>unit test</strong> might ask a single function whether a member is allowed in. An <strong>integration test</strong> checks several pieces working together. Here Supertest, a tool for testing web servers, sends a request through Express. That lets us catch a missing connection even when the sign-in function works perfectly on its own.</p>
@@ -401,53 +483,6 @@ mkdir src test</pre></figure><p>Run these lines in order in a terminal. <code>np
 <p>A lint rule can flag a missing middleware name. A type can require a policy. This test checks the result a visitor actually receives, even when the code looks correct.</p>
 <a href="https://nodejs.org/api/test.html">Node test runner ↗</a> &nbsp; · &nbsp; <a href="https://github.com/forwardemail/supertest">Supertest documentation ↗</a>
 </section>
-<section id="workflow" hidden>
-<div class="tag">06 / CI and CD</div>
-<h1>From an edit to a <em>release.</em></h1>
-<p class="lead">Your agent fixes the directory on your computer. How does a teammate know the fix works? How does the fixed version reach visitors?</p>
-<h2>1. Propose a change</h2>
-<p><strong>Git</strong> tracks a project’s history in a repository. <strong>GitHub</strong> hosts a shared copy online. Imagine that <code>main</code> is the version your team works from.</p>
-<ol><li>Create a <strong>branch</strong>, a separate line of work, so you can edit the route without changing <code>main</code>.</li>
-<li>Run the checks locally, on your computer. Save the changes in Git as a <strong>commit</strong> and <strong>push</strong> it to GitHub.</li>
-<li>Open a <strong>pull request</strong> (PR). This asks the team to review your changes and eventually combine them with <code>main</code>. Combining them is called a <strong>merge</strong>.</li></ol>
-<h2>2. Check the change on a clean machine</h2>
-<p><strong>Continuous integration (CI)</strong> means combining small changes frequently and checking that the shared project still works. A service such as GitHub Actions can run the checks automatically each time someone updates the pull request.</p>
-<p>A <strong>workflow</strong> is a saved set of instructions describing when to run and what to do. A <strong>runner</strong> is the computer that carries them out. It downloads the proposed code, installs the project’s dependencies and runs the commands you specify.</p>
-<aside><h3>What a failed check looks like</h3>
-<p>Someone marked the directory public. The code is valid, but an anonymous visitor can now read the list.</p>
-<ul><li class="good">Lint passed. The route uses the approved helper.</li><li class="good">Types passed. “Public” is an allowed value.</li><li class="bad">Request test failed. Expected 401 and received 200.</li></ul>
-<p>If the team made this check required, GitHub blocks the merge. Change the policy to “authenticated” and push a new commit. The workflow runs again on the same pull request. A reviewer can inspect the fix and the results together.</p></aside>
-<h2>3. Read a real workflow</h2>
-<p>For the standalone Node.js project in Automated tests, commit the app, tests, <code>package.json</code> and <code>package-lock.json</code> to GitHub. Save the following file in that project. YAML is a text format where indentation groups related instructions.</p>
-<figure><figcaption>.github/workflows/checks.yml</figcaption><pre>name: Check access
-on:
-  pull_request:
-  push:
-    branches: [main]
-
-permissions:
-  contents: read
-
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm ci
-      - run: node --test</pre></figure>
-<p><code>on</code> selects the events that start the workflow. The <code>test</code> job uses a fresh Linux machine. The first two steps fetch the code and set up Node.js. <code>npm ci</code> installs the versions in the lockfile. <code>node --test</code> runs the tests. A failed assertion makes the command fail, which marks the job as failed.</p>
-<p>In a project that also has ESLint and TypeScript configured, insert <code>- run: npx eslint .</code> and <code>- run: npm run typecheck</code> immediately before the test step at the same indentation. GitHub runs only the checks you configure. To enforce them, require the job in the repository’s branch rules.</p>
-<h2>4. Deliver the working version</h2>
-<p>A <strong>build</strong> prepares something you can run, such as JavaScript generated from TypeScript. A <strong>deployment</strong> puts that version into an environment. Teams may first use <strong>staging</strong>, a private rehearsal environment, before deploying to <strong>production</strong>, the service real visitors use.</p>
-<div class="grid"><article><h3>Continuous delivery</h3><p>Each passing change is ready to release. A person can decide when to deploy it to production.</p></article><article><h3>Continuous deployment</h3><p>Every change that passes the release checks goes to production automatically. The next visitor can get the fix without a manual release step.</p></article></div>
-<p>Both practices are called <strong>CD</strong>. The workflow above stops after testing. Deployment requires separate steps. For example, this guide’s GitHub Pages deployment publishes static files from its <code>gh-pages</code> branch. The Express server in the examples would need a service that runs Node.js.</p>
-<h2>Where does shifting left fit?</h2>
-<p>Suppose a customer reports that the directory is public. A test in CI could have caught it before the merge. Running that test locally catches it before the push. If the cause was an omitted policy, a type check can flag it while the agent is still typing.</p>
-<p>The principle works outside web development too. A spreadsheet import can check required columns before it updates any records. That’s shifting left even if the project never uses GitHub, ESLint or TypeScript.</p>
-</section>
 <section id="compare" hidden>
 <div class="tag">07 / Choosing your checks</div>
 <h1>Which checks <em>do you need?</em></h1>
@@ -511,7 +546,7 @@ tabs.forEach((t,i)=>{
   if(typeof k==='number'){e.preventDefault();select(k)}
  };
  const next=document.createElement('button');next.className='next';
- next.textContent=['Start with web basics →','Explore lint rules →','Explore type checks →','Explore automated tests →','Follow a change through CI/CD →','Compare all three →','Back to the start ↑'][i];
+ next.textContent=['Start with web basics →','Follow a change through CI/CD →','Explore lint rules →','Explore type checks →','Explore automated tests →','Compare all three →','Back to the start ↑'][i];
  next.onclick=()=>select((i+1)%tabs.length);page.append(next);
 });
 select(0,false);
